@@ -1,0 +1,39 @@
+name: Close stale PRs
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v10
+        with:
+          days-before-pr-stale: 0
+          days-before-pr-close: 1
+
+          stale-pr-label: "stale"
+          stale-pr-message: |
+            [Test mode] This PR has been automatically marked as stale due to no activity.
+            In production this threshold is 15 days.
+          close-pr-message: |
+            [Test mode] This PR was automatically closed after 1 additional day of inactivity.
+            In production this is 7 days.
+          exempt-pr-labels: "do-not-stale,discussion"
+
+          # --- IMPORTANT DURING VERIFICATION ---
+          # Only act on PRs that explicitly have this label,
+          # will be removed in https://kainossmart.atlassian.net/browse/KS-118402
+          only-pr-labels: "allow-github-actions-stale"
+
+          remove-stale-when-updated: true
+          operations-per-run: 200
+          delete-branch: true
+          repo-token: ${{ github.token }}
